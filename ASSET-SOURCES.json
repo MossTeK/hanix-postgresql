@@ -1,0 +1,16 @@
+{
+  "appIcons": [
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "source": "https://github.com/simple-icons/simple-icons/blob/develop/icons/postgresql.svg",
+      "upstream": "https://wiki.postgresql.org/wiki/Logo",
+      "blob_sha": "dcf75b726dee7a67e7d4a4b6067991d7d15c2f02",
+      "license": {
+        "type": "Not specified in source metadata; check upstream"
+      },
+      "brand_guidelines": "https://www.postgresql.org/about/policies/trademarks/",
+      "modification": "SVG path retained; root fill set to brand color or contrast-neutral fill."
+    }
+  ]
+}

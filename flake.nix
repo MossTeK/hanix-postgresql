@@ -8,6 +8,12 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
       package = pkgs.postgresql_17;
+      iconPackage = pkgs.runCommand "hanix-postgresql-icon" { } ''
+        install -Dm444 ${./assets/hanix-app.svg} "$out/share/hanix/icon.svg"
+      '';
+      lightIconPackage = pkgs.runCommand "hanix-postgresql-light-icon" { } ''
+        install -Dm444 ${./assets/hanix-app-light.svg} "$out/share/hanix/icon.svg"
+      '';
       storagePath = "/srv/hanix/apps/postgresql";
       testSystem = nixpkgs.lib.nixosSystem {
         inherit system;
@@ -33,9 +39,16 @@
         ];
       };
     in {
-      packages.${system}.default = package;
+      packages.${system} = { default = package; hanixIcon = iconPackage; hanixIconLight = lightIconPackage; };
       nixosModules.default = ./module.nix;
       hanixApps.postgresql = {
+        title = "PostgreSQL";
+        description = "Relational database service for HaNix applications.";
+        sourceRevision = if self ? rev then self.rev else if self ? dirtyRev then self.dirtyRev else "uncommitted";
+        icon = "/assets/apps/postgresql.svg";
+        lightIcon = "/assets/apps/light/postgresql.svg";
+        iconAsset = iconPackage;
+        lightIconAsset = lightIconPackage;
         schemaVersion = 1;
         appId = "hanix.postgresql";
         instanceId = "postgresql";
@@ -57,6 +70,8 @@
       };
       checks.${system}.application = pkgs.runCommand "hanix-postgresql-application" { } ''
         test -x ${package}/bin/postgres
+        test -s ${iconPackage}/share/hanix/icon.svg
+        test -s ${lightIconPackage}/share/hanix/icon.svg
         test -x ${package}/bin/pg_dump
         test '${package.version}' = 17.5
         test '${toString testSystem.config.services.postgresql.enable}' = 1
